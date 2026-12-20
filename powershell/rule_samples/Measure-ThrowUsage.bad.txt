@@ -1,0 +1,3 @@
+if (-not (Test-Path -Path 'C:\temp')) {
+  throw 'The folder is missing'
+}

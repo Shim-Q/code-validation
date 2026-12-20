@@ -1,0 +1,6 @@
+function Get-Sample {
+  param ([System.String] $Name)
+  process {
+    $Name
+  }
+}

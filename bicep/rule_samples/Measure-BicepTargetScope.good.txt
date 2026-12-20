@@ -1,0 +1,9 @@
+targetScope = 'subscription'
+
+@description('The name of the resource group')
+param resourceGroupName string
+
+resource resGroupDeploy 'Microsoft.Resources/resourceGroups@2024-03-01' = {
+  name: resourceGroupName
+  location: deployment().location
+}

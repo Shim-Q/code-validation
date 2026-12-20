@@ -1,0 +1,8 @@
+function Get-Sample {
+  [CmdletBinding()]
+  [OutputType([PSCustomObject])]
+  param ()
+  process {
+    [PSCustomObject]@{ Name = 'x' }
+  }
+}

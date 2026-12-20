@@ -1,0 +1,10 @@
+steps:
+  - pwsh: |
+      $files = Get-ChildItem -Path '.'
+      foreach ($file in $files) {
+        Write-Output -InputObject $file.Name
+      }
+
+      Write-Output -InputObject 'one'
+      Write-Output -InputObject 'two'
+    displayName: List files

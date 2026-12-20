@@ -1,0 +1,7 @@
+function Get-Sample {
+  param ()
+}
+
+function Get-Other {
+  param ()
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "$id": "http://example.com/example.json",
+  "title": "Module Info schema",
+  "type": "object",
+  "required": [
+    "majorVersion",
+    "author",
+    "companyName",
+    "copyright",
+    "description"
+  ],
+  "properties": {
+    "majorVersion": {
+      "title": "Major version for the module",
+      "type": "integer"
+    },
+    "author": {
+      "title": "Name of the author",
+      "type": "string",
+      "minLength": 1
+    },
+    "companyName": {
+      "title": "Name of the company",
+      "type": "string",
+      "minLength": 1
+    },
+    "copyright": {
+      "title": "Copyright text",
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "title": "Short description of the module",
+      "type": "string",
+      "minLength": 1
+    },
+    "releaseNotes": {
+      "title": "Release notes for the latest release",
+      "type": "array",
+      "default": [],
+      "items": {
+        "title": "Release note",
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

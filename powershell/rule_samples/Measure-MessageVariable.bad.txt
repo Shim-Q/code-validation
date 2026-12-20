@@ -1,0 +1,6 @@
+$name = 'sample'
+Write-Verbose -Message "The sample $($name) is read"
+Write-Warning -Message "The item [$($items[0])] of $name is empty"
+if ($PSCmdlet.ShouldProcess($name, "Remove [$($name)")) {
+  Write-Error -Message "Prefix$($name)] is missing" -ErrorAction Stop
+}

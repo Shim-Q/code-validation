@@ -1,0 +1,8 @@
+#Requires -Modules Az.Accounts
+<#
+  .SYNOPSIS
+    Gets a sample
+#>
+function Get-Sample {
+  param ()
+}

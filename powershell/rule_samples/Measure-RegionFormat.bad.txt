@@ -1,0 +1,3 @@
+#region collect
+$a = 1
+#endregion

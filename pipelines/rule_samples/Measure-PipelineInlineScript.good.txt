@@ -1,0 +1,11 @@
+steps:
+  - pwsh: |
+      Write-Output -InputObject 'one'
+      Write-Output -InputObject 'two'
+    displayName: Short script
+
+  - task: PowerShell@2
+    displayName: Script from a file
+    inputs:
+      filePath: '$(System.DefaultWorkingDirectory)/.pipelines/deploy/scripts/Get-Something.ps1'
+      pwsh: true

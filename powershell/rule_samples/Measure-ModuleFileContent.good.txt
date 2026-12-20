@@ -1,0 +1,58 @@
+<#
+  .SYNOPSIS
+    Gets a sample
+  .DESCRIPTION
+    Returns the number of items in the sample with the given name
+  .PARAMETER Name
+    Name of the sample
+  .PARAMETER Size
+    Size of the sample
+#>
+#Requires -Modules Microsoft.PowerShell.Management
+function Get-Sample {
+  [CmdletBinding()]
+  [OutputType([System.String])]
+  param (
+    [Parameter(Mandatory)]
+    [System.String] $Name,
+
+    [Parameter()]
+    [System.Int32] $Size = 1
+  )
+
+  begin {
+    @('Confirm', 'WhatIf', 'Verbose', 'Debug', 'Information').ForEach{
+      $variableName = "$($_)Preference"
+      if (-not $PSBoundParameters.ContainsKey($_)) {
+        $variableArgs = @{
+          Confirm = $false
+          Force   = $true
+          Name    = $variableName
+          Value   = $PSCmdlet.SessionState.PSVariable.GetValue($variableName)
+          WhatIf  = $false
+        }
+
+        Set-Variable @variableArgs
+      }
+    }
+  }
+
+  process {
+    #region: collect
+    # the items are sorted by name
+    $sortArgs = @{
+      Descending = $false
+      Property   = 'Name'
+    }
+
+    $items = Get-ChildItem -Path $Name |
+      Sort-Object @sortArgs
+    #endregion: collect
+
+    if ($items.Count -gt $Size) {
+      New-Item -Path $Name -ItemType Directory > $null
+    }
+
+    return "$($items.Count)"
+  }
+}

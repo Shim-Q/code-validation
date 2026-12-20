@@ -1,0 +1,13 @@
+targetScope = 'resourceGroup'
+
+module modVaultDeploy 'br/public:avm/res/key-vault/vault:latest' = {
+  params: {
+    name: 'vault'
+  }
+}
+
+module modOtherDeploy 'br/public:storage/storage-account:1.0.0' = {
+  params: {
+    name: 'other'
+  }
+}

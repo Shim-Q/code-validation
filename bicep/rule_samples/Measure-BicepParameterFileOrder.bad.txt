@@ -1,0 +1,4 @@
+using './main.bicep'
+
+param vaultName = 'vault'
+param location = 'westeurope'

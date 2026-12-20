@@ -1,0 +1,13 @@
+targetScope = 'resourceGroup'
+
+module modVaultDeploy 'br/public:avm/res/key-vault/vault:0.11.1' = {
+  params: {
+    name: 'vault'
+  }
+}
+
+module modLocalDeploy './modules/local.bicep' = {
+  params: {
+    name: 'local'
+  }
+}

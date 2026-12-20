@@ -1,0 +1,7 @@
+using './main.bicep'
+
+param location = 'westeurope'
+param tags = {
+  owner: 'platform'
+}
+param vaultName = 'vault'

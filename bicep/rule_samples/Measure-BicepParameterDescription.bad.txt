@@ -1,0 +1,4 @@
+@minLength(3)
+param vaultName string
+
+output vaultName string = vaultName

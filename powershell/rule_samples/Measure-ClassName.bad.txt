@@ -1,0 +1,3 @@
+class sampleItem {
+  [System.String] $Name
+}

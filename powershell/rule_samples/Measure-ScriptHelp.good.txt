@@ -1,0 +1,18 @@
+<#
+  .SYNOPSIS
+    Shows a name
+  .DESCRIPTION
+    Returns the given name
+  .PARAMETER Name
+    The name to return
+#>
+[CmdletBinding()]
+[OutputType([System.String])]
+param (
+  [Parameter(Mandatory)]
+  [System.String] $Name
+)
+
+process {
+  return $Name
+}

@@ -1,0 +1,12 @@
+@description('The name of the key vault')
+@minLength(3)
+param vaultName string
+
+@sys.description('''
+  The tags
+  of the key vault
+''')
+param tags object = {}
+
+output vaultName string = vaultName
+output tags object = tags
