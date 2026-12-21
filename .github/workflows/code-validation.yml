@@ -3,7 +3,9 @@
 # In this repository: on every pull request to main, this repository validates itself, including the tests of the rules.
 #
 # In another repository: call this workflow from a small workflow in that repository, see "Use it on GitHub" in README.md.
-# That repository is then validated with the rules of code-validation on the branch or tag in 'code-validation-ref'.
+# That repository is then validated with the rules of the code-validation repository of the same owner (or the one in
+# 'code-validation-repository'), on the branch or tag in 'code-validation-ref'. Nothing in this file names an organization, so
+# it works unchanged in a copy of code-validation in your own organization.
 name: code-validation
 
 on:
@@ -20,6 +22,10 @@ on:
         description: The branch or tag of code-validation with the rules to use
         type: string
         default: main
+      code-validation-repository:
+        description: The code-validation repository with the rules to use, as owner/name. Default is code-validation of the same owner
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -29,23 +35,27 @@ jobs:
     name: validate
     runs-on: ubuntu-latest
     steps:
-      - name: Get code-validation, this pull request
-        if: github.repository == 'Shim-Q/code-validation'
-        uses: actions/checkout@v6
-        with:
-          path: code-validation
-
       - name: Get the repository to validate
-        if: github.repository != 'Shim-Q/code-validation'
         uses: actions/checkout@v6
         with:
           path: source
 
+      # code-validation itself is validated with its own rules, of this pull request
+      - name: Check if this is code-validation itself
+        id: self
+        shell: pwsh
+        run: |
+          $isSelf = Test-Path -Path './source/Invoke-CodeValidation.ps1' -PathType Leaf
+          "is-self=$($isSelf.ToString().ToLower())" >> $ENV:GITHUB_OUTPUT
+          if ($isSelf) {
+            Move-Item -Path './source' -Destination './code-validation'
+          }
+
       - name: Get code-validation
-        if: github.repository != 'Shim-Q/code-validation'
+        if: steps.self.outputs.is-self != 'true'
         uses: actions/checkout@v6
         with:
-          repository: Shim-Q/code-validation
+          repository: ${{ inputs.code-validation-repository || format('{0}/code-validation', github.repository_owner) }}
           ref: ${{ inputs.code-validation-ref }}
           path: code-validation
 
@@ -70,7 +80,7 @@ jobs:
             TestResultPath = './test-results.xml'
           }
 
-          if ($ENV:GITHUB_REPOSITORY -ne 'Shim-Q/code-validation') {
+          if ('${{ steps.self.outputs.is-self }}' -ne 'true') {
             $validationArgs['ValidationPath'] = Join-Path -Path './source' -ChildPath $ENV:VALIDATION_PATH
           }
 

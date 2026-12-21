@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Shim-Q/.github/main/profile/logo-dark.svg">
+  <img alt="Shim-Q" src="https://raw.githubusercontent.com/Shim-Q/.github/main/profile/logo-light.svg" width="200">
+</picture>
+
 # Code validation
 
 The single source of the coding guidelines for PowerShell, Bicep and Azure Pipelines, and the validation which enforces them.
@@ -76,8 +81,13 @@ jobs:
 
 - `validation-path` (under `with:`) validates only a folder of the repository, for example `.vscode/workspace_tools`.
 - `code-validation-ref` uses the rules of another branch or tag of code-validation, for example `v1.0.0`. The default is `main`.
-- When you use your own copy of code-validation, replace `Shim-Q/code-validation` with it, in the `uses` line and in the
-  shared workflow.
+- `code-validation-repository` uses the rules of another code-validation repository, as `owner/name`. The default is the
+  `code-validation` repository of the same owner as the calling repository.
+
+In a copy of code-validation in your own organization, the shared workflow works without changes. Only the `uses` line in the
+calling repositories names `Shim-Q`; replace it with your own organization. The run reads code-validation with its own token,
+which can only read a public repository or the repository of the run itself. Keep your copy of code-validation public, or add a
+token with read access to the checkout step.
 
 The check is called `validate / validate` in the calling repository and `validate` in this one. Make it a required status check
 in the branch protection of `main`, so a pull request can only be merged when the validation passes. The runner installs
