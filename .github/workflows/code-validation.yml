@@ -1,0 +1,77 @@
+# Runs the code validation on GitHub.
+#
+# In this repository: on every pull request to main, this repository validates itself, including the tests of the rules.
+#
+# In another repository: call this workflow from a small workflow in that repository, see "Use it on GitHub" in README.md.
+# That repository is then validated with the rules of code-validation on the branch or tag in 'code-validation-ref'.
+name: code-validation
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_call:
+    inputs:
+      validation-path:
+        description: The folder to validate, relative to the root of the calling repository
+        type: string
+        default: .
+      code-validation-ref:
+        description: The branch or tag of code-validation with the rules to use
+        type: string
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get code-validation, this pull request
+        if: github.repository == 'Shim-Q/code-validation'
+        uses: actions/checkout@v6
+        with:
+          path: code-validation
+
+      - name: Get the repository to validate
+        if: github.repository != 'Shim-Q/code-validation'
+        uses: actions/checkout@v6
+        with:
+          path: source
+
+      - name: Get code-validation
+        if: github.repository != 'Shim-Q/code-validation'
+        uses: actions/checkout@v6
+        with:
+          repository: Shim-Q/code-validation
+          ref: ${{ inputs.code-validation-ref }}
+          path: code-validation
+
+      - name: Install the tools of the validation
+        shell: pwsh
+        run: |
+          ./code-validation/.pipelines/code-validation/scripts/Install-ValidationModule.ps1
+          if (-not (Get-Command -Name 'bicep' -CommandType Application -ErrorAction Ignore)) {
+            az bicep install
+            "$($HOME)/.azure/bin" >> $ENV:GITHUB_PATH
+          }
+
+          # Bicep only reads bicepconfig.json from the folder of a file or a folder above it
+          Copy-Item -Path ./code-validation/bicep/bicepconfig.json -Destination ./bicepconfig.json
+
+      - name: Validate the code
+        shell: pwsh
+        env:
+          VALIDATION_PATH: ${{ inputs.validation-path }}
+        run: |
+          $validationArgs = @{
+            TestResultPath = './test-results.xml'
+          }
+
+          if ($ENV:GITHUB_REPOSITORY -ne 'Shim-Q/code-validation') {
+            $validationArgs['ValidationPath'] = Join-Path -Path './source' -ChildPath $ENV:VALIDATION_PATH
+          }
+
+          ./code-validation/Invoke-CodeValidation.ps1 @validationArgs
