@@ -11,6 +11,6 @@ Versions follow semantic versioning:
 
 ## Unreleased
 
-- `.github/workflows/code-validation.yml` runs the validation on GitHub, for this repository and as shared workflow for other repositories.
-- The code validation pipeline validates `main` by default when it is started by hand, instead of the old `dev` branch.
+## 1.0.0 - 2026-12-21
+
 - First version.
