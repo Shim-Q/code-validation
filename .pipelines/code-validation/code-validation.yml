@@ -24,7 +24,7 @@ parameters:
   - name: sourceBranch
     displayName: Branch to validate, only used when started by hand
     type: string
-    default: dev
+    default: main
 
 variables:
   - name: repositoryUrl
