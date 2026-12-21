@@ -11,6 +11,12 @@ Versions follow semantic versioning:
 
 ## Unreleased
 
+## 1.0.1 - 2026-12-21
+
+- The README shows the Shim-Q logo. The repository is a template, so it can be copied to your own organization.
+- The shared GitHub workflow names no organization, so it works unchanged in a copy of code-validation. It uses the rules of
+  the code-validation repository of the same owner as the calling repository, or the one in `code-validation-repository`.
+
 ## 1.0.0 - 2026-12-21
 
 - First version.
