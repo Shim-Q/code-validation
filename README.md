@@ -9,7 +9,8 @@ A repository which is validated does not contain any validation code.
 | `powershell` | PSScriptAnalyzer settings, the custom rules and their samples |
 | `bicep` | `bicepconfig.json` for the linter, the custom rules and their samples |
 | `pipelines` | The custom rules for pipelines and their samples |
-| `.pipelines/code-validation` | The pipeline which validates another repository, used as pull request gate |
+| `.pipelines/code-validation` | The pipeline which validates another repository, used as pull request gate in Azure DevOps |
+| `.github/workflows` | The workflow which runs the validation on GitHub, also for other repositories |
 
 ## Requirements
 
@@ -52,7 +53,37 @@ The settings file loads the custom rules with the path `../code-validation/power
 the folder the PowerShell extension works from. That is the repository which is opened in VS Code. When the folder which holds
 the repositories is opened instead, set `powershell.cwd` to one of the repositories.
 
-## Use it as pull request gate
+## Use it on GitHub
+
+`.github/workflows/code-validation.yml` runs the validation on GitHub Actions. In this repository it runs on every pull request
+to `main`. Another repository on GitHub calls it with a small workflow of its own, in `.github/workflows/code-validation.yml`:
+
+```yaml
+name: code-validation
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    uses: Shim-Q/code-validation/.github/workflows/code-validation.yml@main
+```
+
+- `validation-path` (under `with:`) validates only a folder of the repository, for example `.vscode/workspace_tools`.
+- `code-validation-ref` uses the rules of another branch or tag of code-validation, for example `v1.0.0`. The default is `main`.
+- When you use your own copy of code-validation, replace `Shim-Q/code-validation` with it, in the `uses` line and in the
+  shared workflow.
+
+The check is called `validate / validate` in the calling repository and `validate` in this one. Make it a required status check
+in the branch protection of `main`, so a pull request can only be merged when the validation passes. The runner installs
+Pester and PSScriptAnalyzer from the PowerShell Gallery, and the Bicep CLI when it is missing.
+
+## Use it as pull request gate in Azure DevOps
 
 1. Create a pipeline from `.pipelines/code-validation/code-validation.yml` in this repository.
 2. Add that pipeline as build validation in the branch policy of the branch to protect, for every repository to validate.
