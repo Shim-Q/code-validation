@@ -11,4 +11,5 @@ Versions follow semantic versioning:
 
 ## Unreleased
 
+- The code validation pipeline validates `main` by default when it is started by hand, instead of the old `dev` branch.
 - First version.
