@@ -86,6 +86,8 @@ Types and output
 - Full .NET type names: `[System.String]`, `[System.Management.Automation.SwitchParameter]`. `[PSCustomObject]`, `[ordered]`
   and `[ref]` are the exceptions.
 - Every parameter has a type.
+- Every `[ValidateScript()]` has an `ErrorMessage`, because the default error only shows the script block:
+  `[ValidateScript({ Test-Path -Path $_ -PathType Leaf }, ErrorMessage = '[{0}] is not an existing file')]`.
 - Discard output with `> $null`, not `| Out-Null` or `[void]`.
 - No `Write-Host` (use `Write-Information`) and no `Format-*`.
 - No `throw`: write a terminating error with `Write-Error -Message '...' -ErrorAction Stop`. Pester test files are exempt.

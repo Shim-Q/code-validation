@@ -20,7 +20,7 @@
 [OutputType([System.Void])]
 param (
   [Parameter(Mandatory)]
-  [ValidateScript({ Test-Path -Path $_ -PathType Leaf })]
+  [ValidateScript({ Test-Path -Path $_ -PathType Leaf }, ErrorMessage = '[{0}] is not an existing file')]
   [System.String] $InputPath,
 
   [Parameter(Mandatory)]

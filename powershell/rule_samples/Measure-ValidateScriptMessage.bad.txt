@@ -1,0 +1,6 @@
+function Get-Sample {
+  param (
+    [ValidateScript({ Test-Path -Path $_ })]
+    [System.String] $Name
+  )
+}
