@@ -99,7 +99,9 @@ Pester and PSScriptAnalyzer from the PowerShell Gallery, and the Bicep CLI when 
 2. Add that pipeline as build validation in the branch policy of the branch to protect, for every repository to validate.
 3. Give the build service of the project read access to those repositories. With the project setting 'Protect access to
    repositories in YAML pipelines' turned on, the access token of the pipeline cannot read a repository which is not in the
-   yaml; turn the setting off for this pipeline's project or reference the repositories in the yaml.
+   yaml; turn the setting off for this pipeline's project or reference the repositories in the yaml. The same setting exists in
+   the organization settings (Pipelines > Settings). When it is on there, it wins and cannot be turned off in the project, so
+   turn it off in the organization first.
 
 The pipeline clones the source branch of the pull request and validates it. The agent pool is a parameter of the pipeline. The
 agent needs git, PowerShell 7.4 and the Bicep CLI; the PowerShell modules are installed from the PowerShell Gallery when they
