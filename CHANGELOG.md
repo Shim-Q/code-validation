@@ -12,6 +12,7 @@ Versions follow semantic versioning:
 ## Unreleased
 
 - The code validation pipeline sets its agent pool in a job, because Azure DevOps does not accept the parameters outside a job.
+- The code validation pipeline also works for a pull request of which the repository url contains a user name.
 
 ## 1.0.1 - 2026-12-21
 

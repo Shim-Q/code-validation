@@ -55,12 +55,12 @@ jobs:
         displayName: Get the repository to validate
         inputs:
           filePath: $(Build.SourcesDirectory)/.pipelines/code-validation/scripts/Get-ValidationSource.ps1
-          arguments: >-
-            -RepositoryUrl '$(repositoryUrl)'
-            -SourceBranch '$(sourceBranch)'
-            -TargetPath '$(validationFolder)/source'
+          arguments: -TargetPath '$(validationFolder)/source'
           pwsh: true
+        # the url of a pull request can contain a '@', which the task does not accept in the arguments
         env:
+          REPOSITORY_URL: $(repositoryUrl)
+          SOURCE_BRANCH: $(sourceBranch)
           SYSTEM_ACCESSTOKEN: $(System.AccessToken)
 
       - task: PowerShell@2
