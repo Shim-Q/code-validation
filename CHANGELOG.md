@@ -11,6 +11,8 @@ Versions follow semantic versioning:
 
 ## Unreleased
 
+- The code validation pipeline sets its agent pool in a job, because Azure DevOps does not accept the parameters outside a job.
+
 ## 1.0.1 - 2026-12-21
 
 - The README shows the Shim-Q logo. The repository is a template, so it can be copied to your own organization.
