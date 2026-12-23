@@ -1,3 +1,6 @@
+# Copyright 2026 Edwin Goedhart (Shim-Q), https://github.com/Shim-Q
+# SPDX-License-Identifier: Apache-2.0
+
 <#
   .SYNOPSIS
     Custom rules that enforce the coding guidelines for Bicep, on top of the Bicep linter

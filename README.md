@@ -121,3 +121,9 @@ good sample is:
 ```powershell
 ./Invoke-CodeValidation.ps1
 ```
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE). You may use, change and sell the code. When you pass it on outside your
+organization, for example to a client, include `LICENSE` and `NOTICE`, keep the copyright lines in the scripts and state in
+every file you changed that you changed it.

@@ -15,6 +15,8 @@ Versions follow semantic versioning:
 - The code validation pipeline sets its agent pool in a job, because Azure DevOps does not accept the parameters outside a job.
 - The code validation pipeline also works for a pull request of which the repository url contains a user name.
 - The README explains that 'Protect access to repositories in YAML pipelines' in the organization settings wins over the project.
+- The license is now Apache-2.0 instead of MIT, with a `NOTICE` file and copyright lines in the scripts. Copies taken before
+  this change stay under MIT.
 
 ## 1.0.1 - 2026-12-21
 

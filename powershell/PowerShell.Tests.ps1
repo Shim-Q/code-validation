@@ -1,3 +1,6 @@
+# Copyright 2026 Edwin Goedhart (Shim-Q), https://github.com/Shim-Q
+# SPDX-License-Identifier: Apache-2.0
+
 # the discovery of the files is not placed in a BeforeDiscovery block, the script analyzer would report the test cases as unused
 $validationRoot = Split-Path -Path $PSScriptRoot -Parent
 $context = & (Join-Path -Path $validationRoot -ChildPath 'Get-ValidationContext.ps1') -Include @('*.ps1', '*.psm1')
