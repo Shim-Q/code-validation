@@ -35,6 +35,11 @@
       "type": "string",
       "minLength": 1
     },
+    "functionPrefix": {
+      "title": "Prefix for the noun of every function in the module, like Xyz in Get-XyzReport",
+      "type": "string",
+      "pattern": "^([A-Z][a-z0-9]+)+$"
+    },
     "releaseNotes": {
       "title": "Release notes for the latest release",
       "type": "array",
