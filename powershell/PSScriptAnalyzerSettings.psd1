@@ -1,3 +1,6 @@
+# Copyright 2026 Edwin Goedhart (Shim-Q), https://github.com/Shim-Q
+# SPDX-License-Identifier: Apache-2.0
+
 <#
   .SYNOPSIS
     PSScriptAnalyzer settings for every repository which is validated with the code validation repository

@@ -1,3 +1,6 @@
+# Copyright 2026 Edwin Goedhart (Shim-Q), https://github.com/Shim-Q
+# SPDX-License-Identifier: Apache-2.0
+
 # every rule has a bad and a good sample in the 'rule_samples' folder, named '<rule>.bad.txt' and '<rule>.good.txt'
 $rulePath = Join-Path -Path $PSScriptRoot -ChildPath 'ScriptAnalyzerRules.psm1'
 $samplePath = Join-Path -Path $PSScriptRoot -ChildPath 'rule_samples'

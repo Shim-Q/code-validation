@@ -95,15 +95,38 @@ Pester and PSScriptAnalyzer from the PowerShell Gallery, and the Bicep CLI when 
 
 ## Use it as pull request gate in Azure DevOps
 
-1. Create a pipeline from `.pipelines/code-validation/code-validation.yml` in this repository.
-2. Add that pipeline as build validation in the branch policy of the branch to protect, for every repository to validate.
-3. Give the build service of the project read access to those repositories. With the project setting 'Protect access to
-   repositories in YAML pipelines' turned on, the access token of the pipeline cannot read a repository which is not in the
-   yaml; turn the setting off for this pipeline's project or reference the repositories in the yaml.
+One pipeline validates the pull requests of every repository. Those repositories do not need a pipeline file of their own.
+
+1. **Create the pipeline.** Pipelines > New pipeline > Azure Repos Git > `code-validation` > Existing Azure Pipelines YAML file,
+   with the path `/.pipelines/code-validation/code-validation.yml`. Choose **Save** in the menu next to Run. A run by hand needs
+   the url of a repository, so running it now without one fails.
+2. **Give it read access.** In Project settings > Repositories > the repository > Security, the build service of the project
+   (`<project> Build Service (<organization>)`) needs **Read** set to Allow, for every repository to validate.
+3. **Check 'Protect access to repositories in YAML pipelines'**, in Project settings > Pipelines > Settings. When it is on, the
+   access token of the pipeline cannot read a repository which is not in the yaml. Turn it off for this project, or reference the
+   repositories in the yaml. The same setting exists in Organization settings > Pipelines > Settings. When it is on there, it
+   wins and cannot be turned off in the project, so turn it off in the organization first. With the setting off, a pipeline can
+   read every repository its build service has access to, so give that account no more access than it needs.
+4. **Make the check required.** In Project settings > Repositories > the repository > Policies > `main`, add a **Build
+   Validation** with this pipeline, trigger **Automatic** and policy requirement **Required**. Leave the path filter empty. Repeat
+   this for every repository to validate.
+5. **Test it.** Open a pull request with a deliberate mistake, like a script with `Write-Host`. The check has to fail and block
+   the pull request. Remove the mistake, and the check has to pass.
 
 The pipeline clones the source branch of the pull request and validates it. The agent pool is a parameter of the pipeline. The
 agent needs git, PowerShell 7.4 and the Bicep CLI; the PowerShell modules are installed from the PowerShell Gallery when they
 are missing.
+
+This setup is tested with a Microsoft-hosted agent and with all repositories in one project. A self-hosted agent pool, a
+repository in another project and a pull request from a fork are not tested.
+
+### When the pipeline fails
+
+| Message or symptom | What to check |
+| --- | --- |
+| The clone of the branch failed | The read access of step 2 and the setting of step 3, also in the organization |
+| `Detected characters in arguments` | The setting 'Enable shell tasks arguments validation' refuses characters like `@` in the arguments of a script. Pass the value as an environment variable under `env`, like the pipeline does with the url |
+| The Bicep CLI is not found | Install it on the agent |
 
 ## A configuration for one repository
 
@@ -119,3 +142,9 @@ good sample is:
 ```powershell
 ./Invoke-CodeValidation.ps1
 ```
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE). You may use, change and sell the code. When you pass it on outside your
+organization, for example to a client, include `LICENSE` and `NOTICE`, keep the copyright lines in the scripts and state in
+every file you changed that you changed it.

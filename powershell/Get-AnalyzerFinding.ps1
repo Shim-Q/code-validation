@@ -1,3 +1,6 @@
+# Copyright 2026 Edwin Goedhart (Shim-Q), https://github.com/Shim-Q
+# SPDX-License-Identifier: Apache-2.0
+
 <#
   .SYNOPSIS
     Runs the script analyzer for a list of files and saves the findings
@@ -20,7 +23,7 @@
 [OutputType([System.Void])]
 param (
   [Parameter(Mandatory)]
-  [ValidateScript({ Test-Path -Path $_ -PathType Leaf })]
+  [ValidateScript({ Test-Path -Path $_ -PathType Leaf }, ErrorMessage = '[{0}] is not an existing file')]
   [System.String] $InputPath,
 
   [Parameter(Mandatory)]

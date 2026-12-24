@@ -32,6 +32,8 @@ at the first position of a line, which is how the Bicep formatter writes it.
 
 ## Guidelines the validation cannot check
 
+- A comment describes what something is for, not the name it has in this environment. Do not explain how the platform normally
+  works.
 - Build on Azure Verified Modules. Write a resource yourself only when there is no module for it, or when the module does not
   support what is needed.
 - No values of an environment or organization in a template: names, ids, address ranges and locations are parameters. They are

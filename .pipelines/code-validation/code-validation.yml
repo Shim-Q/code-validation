@@ -40,44 +40,47 @@ variables:
   - name: validationFolder
     value: $(Agent.TempDirectory)/validate
 
-pool:
-  name: ${{ parameters.agentPool }}
-  vmImage: ${{ parameters.vmImage }}
-
-steps:
-  - checkout: self
-    clean: true
-
-  - task: PowerShell@2
-    displayName: Get the repository to validate
-    inputs:
-      filePath: $(Build.SourcesDirectory)/.pipelines/code-validation/scripts/Get-ValidationSource.ps1
-      arguments: >-
-        -RepositoryUrl '$(repositoryUrl)'
-        -SourceBranch '$(sourceBranch)'
-        -TargetPath '$(validationFolder)/source'
-      pwsh: true
-    env:
-      SYSTEM_ACCESSTOKEN: $(System.AccessToken)
-
-  - task: PowerShell@2
-    displayName: Install the modules of the validation
-    inputs:
-      filePath: $(Build.SourcesDirectory)/.pipelines/code-validation/scripts/Install-ValidationModule.ps1
-      pwsh: true
-
-  - task: PowerShell@2
+jobs:
+  - job: validate
     displayName: Validate the code
-    inputs:
-      filePath: $(Build.SourcesDirectory)/Invoke-CodeValidation.ps1
-      arguments: >-
-        -ValidationPath '$(validationFolder)/source'
-        -TestResultPath '$(validationFolder)/test-results.xml'
-      pwsh: true
+    pool:
+      name: ${{ parameters.agentPool }}
+      vmImage: ${{ parameters.vmImage }}
 
-  - task: PublishTestResults@2
-    displayName: Publish the test results
-    condition: always()
-    inputs:
-      testResultsFormat: NUnit
-      testResultsFiles: $(validationFolder)/test-results.xml
+    steps:
+      - checkout: self
+        clean: true
+
+      - task: PowerShell@2
+        displayName: Get the repository to validate
+        inputs:
+          filePath: $(Build.SourcesDirectory)/.pipelines/code-validation/scripts/Get-ValidationSource.ps1
+          arguments: -TargetPath '$(validationFolder)/source'
+          pwsh: true
+        # the url of a pull request can contain a '@', which the task does not accept in the arguments
+        env:
+          REPOSITORY_URL: $(repositoryUrl)
+          SOURCE_BRANCH: $(sourceBranch)
+          SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+
+      - task: PowerShell@2
+        displayName: Install the modules of the validation
+        inputs:
+          filePath: $(Build.SourcesDirectory)/.pipelines/code-validation/scripts/Install-ValidationModule.ps1
+          pwsh: true
+
+      - task: PowerShell@2
+        displayName: Validate the code
+        inputs:
+          filePath: $(Build.SourcesDirectory)/Invoke-CodeValidation.ps1
+          arguments: >-
+            -ValidationPath '$(validationFolder)/source'
+            -TestResultPath '$(validationFolder)/test-results.xml'
+          pwsh: true
+
+      - task: PublishTestResults@2
+        displayName: Publish the test results
+        condition: always()
+        inputs:
+          testResultsFormat: NUnit
+          testResultsFiles: $(validationFolder)/test-results.xml

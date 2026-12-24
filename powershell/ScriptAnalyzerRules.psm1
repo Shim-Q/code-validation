@@ -1,3 +1,6 @@
+# Copyright 2026 Edwin Goedhart (Shim-Q), https://github.com/Shim-Q
+# SPDX-License-Identifier: Apache-2.0
+
 <#
   .SYNOPSIS
     Custom PSScriptAnalyzer rules that enforce the team coding guidelines
@@ -1084,6 +1087,49 @@ function Measure-MessageVariable {
           $message = "The variable '$($nested.Extent.Text)' in the message is not placed within brackets, like '[$($nested.Extent.Text)]'"
           ConvertTo-DiagnosticRecord -Extent $nested.Extent -Message $message -RuleName $ruleName
         }
+      }
+    }
+  }
+}
+
+function Measure-ValidateScriptMessage {
+  <#
+    .SYNOPSIS
+      A ValidateScript attribute should have an ErrorMessage
+    .DESCRIPTION
+      Without an ErrorMessage the user only sees the script block which failed. The [ValidateScript()] attribute should have an
+      ErrorMessage which says what is wrong with the value.
+    .PARAMETER ScriptBlockAst
+      The root of the file to check
+  #>
+  [CmdletBinding()]
+  [OutputType([Microsoft.Windows.PowerShell.ScriptAnalyzer.Generic.DiagnosticRecord[]])]
+  param (
+    [Parameter(Mandatory)]
+    [ValidateNotNullOrEmpty()]
+    [System.Management.Automation.Language.ScriptBlockAst] $ScriptBlockAst
+  )
+
+  process {
+    if ($null -ne $ScriptBlockAst.Parent) {
+      return
+    }
+
+    $ruleName = $PSCmdlet.MyInvocation.InvocationName
+
+    foreach ($attribute in (Find-Ast -Ast $ScriptBlockAst -TypeName 'AttributeAst')) {
+      if ($attribute.TypeName.Name -notmatch '^(System\.Management\.Automation\.)?ValidateScript(Attribute)?$') {
+        continue
+      }
+
+      # an ErrorMessage without a value or with an empty text is the same as no ErrorMessage
+      $messages = @($attribute.NamedArguments).Where{
+        ($_.ArgumentName -eq 'ErrorMessage') -and (-not $_.ExpressionOmitted) -and ($_.Argument.Extent.Text -notmatch '^([''"])\s*\1$')
+      }
+
+      if ($messages.Count -eq 0) {
+        $message = "The [ValidateScript()] attribute has no ErrorMessage, add one like: ErrorMessage = '[{0}] is not an existing file'"
+        ConvertTo-DiagnosticRecord -Extent $attribute.Extent -Message $message -RuleName $ruleName
       }
     }
   }
