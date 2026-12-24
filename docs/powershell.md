@@ -110,7 +110,10 @@ Layout
 
 ## Guidelines the validation cannot check
 
+- A comment describes what something is for, not the name it has in this environment. Do not explain how the platform normally
+  works.
 - No hardcoded values that belong in a parameter.
 - Use regions for the logical areas of a larger file.
 - Validate input with parameter validation attributes instead of code in the body.
+- An error message does not name a cause the script is not sure of. Show the original error instead.
 - Code must add value; do not automate for the sake of automating.

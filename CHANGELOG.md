@@ -17,6 +17,7 @@ Versions follow semantic versioning:
 - The README explains that 'Protect access to repositories in YAML pipelines' in the organization settings wins over the project.
 - The license is now Apache-2.0 instead of MIT, with a `NOTICE` file and copyright lines in the scripts. Copies taken before
   this change stay under MIT.
+- New guidelines for comments, for error messages in PowerShell and for a variables file in a pipeline.
 
 ## 1.0.1 - 2026-12-21
 

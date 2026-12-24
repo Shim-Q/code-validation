@@ -22,8 +22,10 @@ when the pipeline is saved or started, not by the validation.
 
 ## Guidelines the validation cannot check
 
+- A comment describes what something is for, not the name it has in this environment. Do not explain how the platform normally
+  works.
 - No values of an environment or organization in a pipeline: the agent pool, the service connection and the names of resources
-  are parameters or come from a variable group.
+  are parameters, or come from a variable group or one variables file.
 - A pipeline which deploys is not triggered by a change in a branch other than the one it deploys from.
 - Start PowerShell with `pwsh: true` and import the modules a script needs in the script, do not rely on a profile.
 - Give every step a `displayName` which says what the step does.
