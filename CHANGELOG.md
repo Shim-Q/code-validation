@@ -18,6 +18,7 @@ Versions follow semantic versioning:
 - The license is now Apache-2.0 instead of MIT, with a `NOTICE` file and copyright lines in the scripts. Copies taken before
   this change stay under MIT.
 - New guidelines for comments, for error messages in PowerShell and for a variables file in a pipeline.
+- The README explains step by step how to set up and test the pull request gate in Azure DevOps.
 
 ## 1.0.1 - 2026-12-21
 
