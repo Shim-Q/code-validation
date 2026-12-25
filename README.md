@@ -133,6 +133,8 @@ repository in another project and a pull request from a fork are not tested.
 `CodeValidationConfig.psd1` holds the excluded files and folders, the excluded paths from the root (like the build output
 `modules`), the module folders and the names which do not have to be snake_case. A repository can have its own copy of this file in its root, which then replaces the one of the code validation.
 
+Set `RequireFunctionPrefix` to `$true` when every module needs a `functionPrefix`, see `docs/powershell.md`. It is off by default.
+
 ## Change a rule
 
 Every custom rule is a `Measure-*` function with a `<rule>.bad.txt` and a `<rule>.good.txt` in the `rule_samples` folder of its

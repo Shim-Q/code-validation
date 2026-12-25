@@ -68,6 +68,7 @@ $moduleCases = foreach ($modulePath in $config.ModulePath) {
 
     if ((-not $context.IsSelected) -or $files.Where{ $_.FullName.StartsWith($prefix) }) {
       @{
+        Config       = $config
         ModuleName   = $module.Name
         ModulePath   = $module.FullName
         RelativePath = [System.IO.Path]::GetRelativePath($projectRoot, $module.FullName)
@@ -112,6 +113,24 @@ Describe 'Module structure | <RelativePath>' -Tag @('QA') -ForEach $moduleCases 
 
     Test-Path -Path $infoPath -PathType Leaf | Should-BeTrue -Because "the module build skips a module without [$($ModuleName).json]"
     Test-Json -Path $infoPath -SchemaFile $schemaPath -ErrorAction Stop | Should-BeTrue
+  }
+
+  It 'Has the function prefix of the module info file in the name of every function' {
+    $infoPath = Join-Path -Path $ModulePath -ChildPath "$($ModuleName).json"
+    $functionPrefix = (Get-Content -Path $infoPath -Raw -ErrorAction Stop | ConvertFrom-Json).functionPrefix
+
+    if ($Config.RequireFunctionPrefix) {
+      $functionPrefix | Should-NotBeEmptyString -Because "RequireFunctionPrefix is on, so [$($ModuleName).json] needs a functionPrefix"
+    }
+
+    if ($functionPrefix) {
+      # a function file has the name of its function, the capital after the prefix is the start of the noun
+      $functionPaths = @('Public', 'Private').ForEach{ Join-Path -Path $ModulePath -ChildPath $_ -AdditionalChildPath 'Functions' }
+      $functionFiles = @(Get-ChildItem -Path $functionPaths -Filter '*.ps1' -Recurse -ErrorAction Ignore)
+      $unexpected = $functionFiles.Where{ $_.BaseName -cnotmatch "^[A-Za-z]+-$($functionPrefix)[A-Z]" }
+
+      $unexpected.FullName -join ', ' | Should-BeEmptyString -Because "the noun of every function should start with [$($functionPrefix)]"
+    }
   }
 
   It 'Has valid json in the optional private data file' {
