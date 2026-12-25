@@ -115,13 +115,18 @@ Describe 'Module structure | <RelativePath>' -Tag @('QA') -ForEach $moduleCases 
     Test-Json -Path $infoPath -SchemaFile $schemaPath -ErrorAction Stop | Should-BeTrue
   }
 
+  It 'Has a function prefix in the module info file when RequireFunctionPrefix is on' {
+    if ($Config.RequireFunctionPrefix) {
+      $infoPath = Join-Path -Path $ModulePath -ChildPath "$($ModuleName).json"
+      $functionPrefix = (Get-Content -Path $infoPath -Raw -ErrorAction Stop | ConvertFrom-Json).functionPrefix
+
+      $functionPrefix | Should-NotBeEmptyString -Because "RequireFunctionPrefix is on, so [$($ModuleName).json] needs a functionPrefix"
+    }
+  }
+
   It 'Has the function prefix of the module info file in the name of every function' {
     $infoPath = Join-Path -Path $ModulePath -ChildPath "$($ModuleName).json"
     $functionPrefix = (Get-Content -Path $infoPath -Raw -ErrorAction Stop | ConvertFrom-Json).functionPrefix
-
-    if ($Config.RequireFunctionPrefix) {
-      $functionPrefix | Should-NotBeEmptyString -Because "RequireFunctionPrefix is on, so [$($ModuleName).json] needs a functionPrefix"
-    }
 
     if ($functionPrefix) {
       # a function file has the name of its function, the capital after the prefix is the start of the noun
