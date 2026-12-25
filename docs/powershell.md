@@ -25,7 +25,10 @@ src/modules_raw/<ModuleName>/
 The validation enforces:
 
 - A PascalCase module name and a `<ModuleName>.json` with `majorVersion` (integer), `author`, `companyName`, `copyright` and
-  `description`; `releaseNotes` is optional. The build skips a module without this file.
+  `description`; `functionPrefix` and `releaseNotes` are optional. The build skips a module without this file.
+- When the module has a `functionPrefix`, like `Xyz`, the noun of every function, public and private, starts with it:
+  `Get-XyzReport`. This prevents that a function has the same name as a function of another module. The prefix is PascalCase, so
+  `Xyz` and not `XYZ`. With `RequireFunctionPrefix` in `CodeValidationConfig.psd1` every module needs a prefix.
 - Nothing else in the module root, only a `Functions` folder in `Public`, and only `Functions` and `Classes` folders in
   `Private`. Sub folders inside those are allowed. No `.psm1` or `.psd1` in the source.
 - No `Public/Classes`: that is a legacy part of the build layout and is not used. Every class goes in
