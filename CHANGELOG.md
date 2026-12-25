@@ -11,6 +11,8 @@ Versions follow semantic versioning:
 
 ## Unreleased
 
+## 1.1.0 - 2026-12-25
+
 - A module can set a `functionPrefix` in its json file, which the names of its functions then have to use. The switch
   `RequireFunctionPrefix` in `CodeValidationConfig.psd1` makes the prefix required for every module and is off by default.
 
