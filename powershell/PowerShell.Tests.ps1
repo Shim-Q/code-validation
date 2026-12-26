@@ -67,11 +67,17 @@ $moduleCases = foreach ($modulePath in $config.ModulePath) {
     $prefix = "$($module.FullName)$([System.IO.Path]::DirectorySeparatorChar)"
 
     if ((-not $context.IsSelected) -or $files.Where{ $_.FullName.StartsWith($prefix) }) {
+      # without valid json in the module info file there is no function prefix to check, the check of the schema reports that file
+      $infoPath = Join-Path -Path $module.FullName -ChildPath "$($module.Name).json"
+      $hasModuleInfo = (Test-Path -Path $infoPath -PathType Leaf) -and (Test-Json -Path $infoPath -ErrorAction Ignore)
+
       @{
-        Config       = $config
-        ModuleName   = $module.Name
-        ModulePath   = $module.FullName
-        RelativePath = [System.IO.Path]::GetRelativePath($projectRoot, $module.FullName)
+        Config        = $config
+        HasModuleInfo = $hasModuleInfo
+        InfoPath      = $infoPath
+        ModuleName    = $module.Name
+        ModulePath    = $module.FullName
+        RelativePath  = [System.IO.Path]::GetRelativePath($projectRoot, $module.FullName)
       }
     }
   }
@@ -114,25 +120,32 @@ Describe 'Module structure | <RelativePath>' -Tag @('QA') -ForEach $moduleCases 
   }
 
   It 'Has a module info file which complies with the schema' {
-    $infoPath = Join-Path -Path $ModulePath -ChildPath "$($ModuleName).json"
-    $schemaPath = Join-Path -Path $PSScriptRoot -ChildPath 'module_schema.json'
+    if (-not (Test-Path -Path $InfoPath -PathType Leaf)) {
+      throw "The file [$($ModuleName).json] is missing, the module build skips a module without it. Add the file to the root of the module, with at least [majorVersion, author, companyName, copyright, description]"
+    }
 
-    Test-Path -Path $infoPath -PathType Leaf | Should-BeTrue -Because "the module build skips a module without [$($ModuleName).json]"
-    Test-Json -Path $infoPath -SchemaFile $schemaPath -ErrorAction Stop | Should-BeTrue
+    # the errors are collected instead of shown, so the report has every mistake and not only the first one
+    $schemaPath = Join-Path -Path $PSScriptRoot -ChildPath 'module_schema.json'
+    $isValid = Test-Json -Path $InfoPath -SchemaFile $schemaPath -ErrorVariable 'schemaErrors' -ErrorAction SilentlyContinue
+
+    if (-not $isValid) {
+      $report = $schemaErrors.ForEach{ "`n  $($_.Exception.Message -replace '^The JSON is not valid with the schema: ') $($_.Exception.InnerException.Message)".TrimEnd() } -join ''
+      throw "The file [$($ModuleName).json] is not correct. The majorVersion is a whole number like [1], the functionPrefix is PascalCase like [Tst]:$($report)"
+    }
   }
 
   It 'Has a function prefix in the module info file when RequireFunctionPrefix is on' {
-    if ($Config.RequireFunctionPrefix) {
-      $infoPath = Join-Path -Path $ModulePath -ChildPath "$($ModuleName).json"
-      $functionPrefix = (Get-Content -Path $infoPath -Raw -ErrorAction Stop | ConvertFrom-Json).functionPrefix
+    if ($Config.RequireFunctionPrefix -and $HasModuleInfo) {
+      $functionPrefix = (Get-Content -Path $InfoPath -Raw -ErrorAction Stop | ConvertFrom-Json).functionPrefix
 
       $functionPrefix | Should-NotBeEmptyString -Because "RequireFunctionPrefix is on, so [$($ModuleName).json] needs a functionPrefix"
     }
   }
 
   It 'Has the function prefix of the module info file in the name of every function' {
-    $infoPath = Join-Path -Path $ModulePath -ChildPath "$($ModuleName).json"
-    $functionPrefix = (Get-Content -Path $infoPath -Raw -ErrorAction Stop | ConvertFrom-Json).functionPrefix
+    if ($HasModuleInfo) {
+      $functionPrefix = (Get-Content -Path $InfoPath -Raw -ErrorAction Stop | ConvertFrom-Json).functionPrefix
+    }
 
     if ($functionPrefix) {
       # a function file has the name of its function, the capital after the prefix is the start of the noun
@@ -225,11 +238,18 @@ Describe 'Code validation | <RelativePath>' -Tag @('QA') -ForEach $testCases {
 
     # UTF-8, UTF-16 LE and UTF-16 BE
     $hasBom = ($bom -eq 'EF-BB-BF') -or $bom.StartsWith('FF-FE') -or $bom.StartsWith('FE-FF')
-    Should-BeFalse -Actual $hasBom -Because 'the file should not start with a byte order mark'
+    if ($hasBom) {
+      throw 'The file starts with a byte order mark (BOM). Save it as UTF-8 without BOM. In VS Code, click the encoding in the status bar, choose Save with Encoding and then UTF-8'
+    }
 
     # the strict decoder throws when the file contains bytes which are not valid UTF-8
     $decoder = [System.Text.UTF8Encoding]::new($false, $true)
-    $decoder.GetString($bytes) > $null
+    try {
+      $decoder.GetString($bytes) > $null
+    } catch [System.Text.DecoderFallbackException] {
+      $line = @($bytes[0..$_.Exception.Index] -eq 10).Count + 1
+      throw "The file is not saved as UTF-8, the first wrong character is on line [$($line)]. In VS Code, click the encoding in the status bar, choose Reopen with Encoding and the current encoding (often Windows 1252), and then Save with Encoding and UTF-8"
+    }
   }
 
   It 'Contains no tabs' {

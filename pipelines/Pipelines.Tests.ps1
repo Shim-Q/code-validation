@@ -31,7 +31,10 @@ Describe 'Pipeline validation | <RelativePath>' -Tag @('QA') -ForEach $testCases
 
   It 'Is in the folder of its pipeline and has the name of that folder, the templates are in a sub folder' {
     $segments = $PipelinePath -split '/'
-    $segments.Count | Should-BeGreaterThan -Expected 1 -Because 'every pipeline has its own folder in the .pipelines folder'
+    if ($segments.Count -eq 1) {
+      $pipelineName = [System.IO.Path]::GetFileNameWithoutExtension($PipelinePath)
+      throw "Every pipeline has its own folder in the .pipelines folder. Move the file to [.pipelines/$($pipelineName)/$($PipelinePath)]"
+    }
 
     if ($segments.Count -eq 2) {
       $fileName = [System.IO.Path]::GetFileNameWithoutExtension($segments[1])
