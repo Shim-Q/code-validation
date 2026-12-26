@@ -1602,6 +1602,7 @@ function Measure-ScriptHelp {
     $ruleName = $PSCmdlet.MyInvocation.InvocationName
     $blocks = @($ScriptBlockAst.BeginBlock, $ScriptBlockAst.ProcessBlock, $ScriptBlockAst.EndBlock).Where{ $null -ne $_ }
     $codeStatements = @($blocks.Statements).Where{
+      ($null -ne $_) -and
       ($_ -isnot [System.Management.Automation.Language.FunctionDefinitionAst]) -and
       ($_ -isnot [System.Management.Automation.Language.TypeDefinitionAst])
     }

@@ -49,6 +49,14 @@ Describe 'Script analyzer rules' -Tag @('Rules') {
     }
   }
 
+  It 'Can analyze a file without code' {
+    $emptyPath = Join-Path -Path $TestDrive -ChildPath 'Get-Empty.ps1'
+    Set-Content -Path $emptyPath -Value '# only a comment'
+
+    # an error in one of the rules stops the analysis, which fails this test
+    Invoke-ScriptAnalyzer -Path $emptyPath -CustomRulePath $rulePath -ErrorAction Stop > $null
+  }
+
   It 'Gives the expected result for the sample <SampleName>' -ForEach $sampleCases {
     $folder = [System.IO.Path]::Combine($TestDrive, $SampleName, 'Public')
     $findings = $script:sampleFindings.Where{ ($_.RuleName -like "*$($Rule)") -and $_.ScriptPath.StartsWith($folder) }
