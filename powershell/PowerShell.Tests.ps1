@@ -98,13 +98,19 @@ Describe 'Project structure' -Tag @('QA') -ForEach $structureCases {
       $isChecked -and (-not $isExcluded) -and (-not $isExcludedPath) -and (-not $isModuleContent) -and ($_.Name -cnotmatch '^[a-z0-9]+(_[a-z0-9]+)*(\.md)?$')
     }
 
-    $unexpected.FullName -join ', ' | Should-BeEmptyString
+    # an exception is used instead of an assertion, this keeps every path readable on its own line
+    if ($unexpected) {
+      $report = $unexpected.ForEach{ "`n  $([System.IO.Path]::GetRelativePath($ProjectRoot, $_.FullName))" } -join ''
+      throw "[$($unexpected.Count)] name(s) are not snake_case. Use lowercase letters and digits with a _ between the words, like [setup_guide] or [setup_guide.md]:$($report)"
+    }
   }
 }
 
 Describe 'Module structure | <RelativePath>' -Tag @('QA') -ForEach $moduleCases {
   It 'Has a module name with PascalCasing' {
-    $ModuleName | Should-MatchString -Expected '^([A-Z][a-z0-9]+)+$' -CaseSensitive
+    if ($ModuleName -cnotmatch '^([A-Z][a-z0-9]+)+$') {
+      throw "The module name [$($ModuleName)] is not PascalCase. Start every word with one capital and use no other characters than letters and digits, like [DiskReport] or [DscConfig]"
+    }
   }
 
   It 'Has a module info file which complies with the schema' {
@@ -134,7 +140,10 @@ Describe 'Module structure | <RelativePath>' -Tag @('QA') -ForEach $moduleCases 
       $functionFiles = @(Get-ChildItem -Path $functionPaths -Filter '*.ps1' -Recurse -ErrorAction Ignore)
       $unexpected = $functionFiles.Where{ $_.BaseName -cnotmatch "^[A-Za-z]+-$($functionPrefix)[A-Z]" }
 
-      $unexpected.FullName -join ', ' | Should-BeEmptyString -Because "the noun of every function should start with [$($functionPrefix)]"
+      if ($unexpected) {
+        $report = $unexpected.ForEach{ "`n  $([System.IO.Path]::GetRelativePath($ModulePath, $_.FullName))" } -join ''
+        throw "The noun of every function should start with the function prefix [$($functionPrefix)], like [Get-$($functionPrefix)Report]. Rename the function and its file:$($report)"
+      }
     }
   }
 
@@ -150,7 +159,10 @@ Describe 'Module structure | <RelativePath>' -Tag @('QA') -ForEach $moduleCases 
     $expected = @('files', 'lib', 'Private', 'PrivateData.json', 'Public', 'README.md', "$($ModuleName).json")
     $unexpected = @(Get-ChildItem -Path $ModulePath -Force).Name.Where{ $_ -cnotin $expected }
 
-    $unexpected -join ', ' | Should-BeEmptyString
+    if ($unexpected) {
+      $report = $unexpected.ForEach{ "`n  $($_)" } -join ''
+      throw "The root of a module can only have [$($expected -join ', ')], with the same capitals. Move, rename or remove:$($report)"
+    }
   }
 
   It 'Only has a Functions folder in Public, and only Classes and Functions folders in Private' {
@@ -165,25 +177,36 @@ Describe 'Module structure | <RelativePath>' -Tag @('QA') -ForEach $moduleCases 
       @(Get-ChildItem -Path $parentPath -Force -ErrorAction Ignore).Where{ (-not $_.PSIsContainer) -or ($_.Name -cnotin $allowedFolders[$parent]) }
     }
 
-    $unexpected.FullName -join ', ' | Should-BeEmptyString
+    if ($unexpected) {
+      $report = $unexpected.ForEach{ "`n  $([System.IO.Path]::GetRelativePath($ModulePath, $_.FullName))" } -join ''
+      throw "Public can only have the folder [Functions], Private can only have the folders [Classes, Functions]. Move, rename or remove:$($report)"
+    }
   }
 
   It 'Has no empty folders, place a placeholder.txt in a folder which has no content yet' {
     $emptyFolders = @(Get-ChildItem -Path $ModulePath -Recurse -Force -Directory).Where{ -not (Get-ChildItem -Path $_.FullName -Force) }
 
-    $emptyFolders.FullName -join ', ' | Should-BeEmptyString
+    if ($emptyFolders) {
+      $report = $emptyFolders.ForEach{ "`n  $([System.IO.Path]::GetRelativePath($ModulePath, $_.FullName))" } -join ''
+      throw "Git does not save an empty folder. Add a placeholder.txt or remove the folder:$($report)"
+    }
   }
 
   It 'Has no module or manifest files, these are created by the module build' {
     $generated = @(Get-ChildItem -Path $ModulePath -Recurse -Force -Include @('*.psd1', '*.psm1')).Where{ $_.FullName -notmatch '[\\/](files|lib)[\\/]' }
 
-    $generated.FullName -join ', ' | Should-BeEmptyString
+    if ($generated) {
+      $report = $generated.ForEach{ "`n  $([System.IO.Path]::GetRelativePath($ModulePath, $_.FullName))" } -join ''
+      throw "The module build creates the .psd1 and .psm1 files. Remove them from the source of the module:$($report)"
+    }
   }
 }
 
 Describe 'Code validation | <RelativePath>' -Tag @('QA') -ForEach $testCases {
   It 'Is not an empty file' {
-    (Get-Item -Path $FilePath).Length | Should-BeGreaterThan -Expected 0
+    if (-not (Get-Item -Path $FilePath).Length) {
+      throw 'The file is empty. Add the content or remove the file'
+    }
   }
 
   It 'Complies with the script analyzer rules' {
@@ -210,23 +233,40 @@ Describe 'Code validation | <RelativePath>' -Tag @('QA') -ForEach $testCases {
   }
 
   It 'Contains no tabs' {
-    Should-NotMatchString -Actual "$(Get-Content -Path $FilePath -Raw)" -Expected '\t'
+    $lines = @(Select-String -Path $FilePath -Pattern '\t').LineNumber
+
+    if ($lines) {
+      throw "The file has a tab on line(s) [$($lines -join ', ')]. Replace it with spaces"
+    }
   }
 
   It 'Contains no non-breaking spaces' {
-    Should-NotMatchString -Actual "$(Get-Content -Path $FilePath -Raw)" -Expected "$([System.Char] 0x00A0)"
+    $lines = @(Select-String -Path $FilePath -Pattern "$([System.Char] 0x00A0)").LineNumber
+
+    if ($lines) {
+      throw "The file has a non-breaking space on line(s) [$($lines -join ', ')]. It looks like a normal space and often comes from copied text, replace it with a normal space"
+    }
   }
 
   It 'Has a file name in the Verb-Noun format with PascalCasing, or the name of the class for a class file of a module' {
     $fileName = Split-Path -Path $FilePath -Leaf
 
     if ($FilePath -match '[\\/](Public|Private)[\\/]Classes[\\/]') {
-      $fileName | Should-MatchString -Expected '^([A-Z][a-z0-9]+)+\.ps1$' -CaseSensitive
+      if ($fileName -cnotmatch '^([A-Z][a-z0-9]+)+\.ps1$') {
+        throw "The file name [$($fileName)] is not PascalCase. Use the name of the class in the file, like [DiskReport.ps1]"
+      }
     } elseif ($fileName -like '*.ps1' -and $fileName -notlike '*.Tests.ps1') {
-      $fileName | Should-MatchString -Expected '^[A-Z][A-Za-z]+-([A-Z][a-z0-9]+)+\.ps1$' -CaseSensitive
-      (Get-Verb).Verb -ccontains $fileName.Split('-')[0] | Should-BeTrue -Because 'the file name should start with an approved verb'
+      $verb = $fileName.Split('-')[0]
+
+      if ($fileName -cnotmatch '^[A-Z][A-Za-z]+-([A-Z][a-z0-9]+)+\.ps1$') {
+        throw "The file name [$($fileName)] is not in the Verb-Noun format with PascalCasing. Use an approved verb (see Get-Verb), a dash and a noun, like [Get-DiskReport.ps1] or [Get-DscConfig.ps1]"
+      } elseif ((Get-Verb).Verb -cnotcontains $verb) {
+        throw "The file name [$($fileName)] starts with [$($verb)], which is not an approved verb. Run Get-Verb for the list of approved verbs"
+      }
     } else {
-      $fileName | Should-MatchString -Expected '^([A-Z][a-z0-9]+)+(\.Tests\.ps1|\.psm1)$' -CaseSensitive
+      if ($fileName -cnotmatch '^([A-Z][a-z0-9]+)+(\.Tests\.ps1|\.psm1)$') {
+        throw "The file name [$($fileName)] is not PascalCase. Start every word with one capital and use no dashes or underscores, like [DiskReport.Tests.ps1] or [DiskReport.psm1]"
+      }
     }
   }
 }
