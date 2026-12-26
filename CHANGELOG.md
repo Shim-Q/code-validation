@@ -11,6 +11,9 @@ Versions follow semantic versioning:
 
 ## Unreleased
 
+- The messages of failed tests say what to fix: every path or line number is listed, with the expected format and an example. The
+  checks themselves are the same.
+
 ## 1.1.0 - 2026-12-25
 
 - A module can set a `functionPrefix` in its json file, which the names of its functions then have to use. The switch

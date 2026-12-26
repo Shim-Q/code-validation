@@ -122,6 +122,9 @@ repository in another project and a pull request from a fork are not tested.
 
 ### When the pipeline fails
 
+The **Tests** tab of the run shows what to fix for every failed test. The tab only shows failed tests by default, so it looks empty
+when everything passed. Clear the filter on **Outcome** to see the passed tests.
+
 | Message or symptom | What to check |
 | --- | --- |
 | The clone of the branch failed | The read access of step 2 and the setting of step 3, also in the organization |

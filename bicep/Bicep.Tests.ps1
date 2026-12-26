@@ -46,7 +46,9 @@ Describe 'Bicep configuration' -Tag @('QA') -ForEach $configCases {
 
 Describe 'Bicep structure | <RelativePath>' -Tag @('QA') -ForEach $deploymentCases {
   It 'Has a README.md next to main.bicep, which describes the purpose, parameters and outputs of the deployment' {
-    Test-Path -Path (Join-Path -Path $FolderPath -ChildPath 'README.md') -PathType Leaf | Should-BeTrue
+    if (-not (Test-Path -Path (Join-Path -Path $FolderPath -ChildPath 'README.md') -PathType Leaf)) {
+      throw 'The folder has a main.bicep but no README.md. Add a README.md which describes the purpose, parameters and outputs of the deployment'
+    }
   }
 }
 
@@ -56,7 +58,9 @@ Describe 'Bicep validation | <RelativePath>' -Tag @('QA') -ForEach $testCases {
   }
 
   It 'Is not an empty file' {
-    (Get-Item -Path $FilePath).Length | Should-BeGreaterThan -Expected 0
+    if (-not (Get-Item -Path $FilePath).Length) {
+      throw 'The file is empty. Add the content or remove the file'
+    }
   }
 
   It 'Complies with the Bicep linter' {
@@ -86,6 +90,10 @@ Describe 'Bicep validation | <RelativePath>' -Tag @('QA') -ForEach $testCases {
   }
 
   It 'Contains no tabs' {
-    Should-NotMatchString -Actual "$(Get-Content -Path $FilePath -Raw)" -Expected '\t'
+    $lines = @(Select-String -Path $FilePath -Pattern '\t').LineNumber
+
+    if ($lines) {
+      throw "The file has a tab on line(s) [$($lines -join ', ')]. Replace it with spaces"
+    }
   }
 }

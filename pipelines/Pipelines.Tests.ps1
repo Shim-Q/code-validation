@@ -24,7 +24,9 @@ Describe 'Pipeline validation | <RelativePath>' -Tag @('QA') -ForEach $testCases
   }
 
   It 'Is not an empty file' {
-    (Get-Item -Path $FilePath).Length | Should-BeGreaterThan -Expected 0
+    if (-not (Get-Item -Path $FilePath).Length) {
+      throw 'The file is empty. Add the content or remove the file'
+    }
   }
 
   It 'Is in the folder of its pipeline and has the name of that folder, the templates are in a sub folder' {
@@ -50,6 +52,10 @@ Describe 'Pipeline validation | <RelativePath>' -Tag @('QA') -ForEach $testCases
   }
 
   It 'Contains no tabs' {
-    Should-NotMatchString -Actual "$(Get-Content -Path $FilePath -Raw)" -Expected '\t'
+    $lines = @(Select-String -Path $FilePath -Pattern '\t').LineNumber
+
+    if ($lines) {
+      throw "The file has a tab on line(s) [$($lines -join ', ')]. Replace it with spaces"
+    }
   }
 }
