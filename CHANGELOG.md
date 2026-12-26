@@ -13,6 +13,8 @@ Versions follow semantic versioning:
 
 - The messages of failed tests say what to fix: every path or line number is listed, with the expected format and an example. The
   checks themselves are the same.
+- A module info file which is missing or has no valid json is reported by one failed test, and no longer by the function prefix tests
+  as well.
 - A PowerShell file without code, like an empty file, no longer makes the script analyzer check fail for every PowerShell file.
 
 ## 1.1.0 - 2026-12-25

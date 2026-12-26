@@ -35,12 +35,20 @@ Describe 'Bicep configuration' -Tag @('QA') -ForEach $configCases {
       $folder = $folder.Parent
     }
 
-    $because = "the file [bicep/bicepconfig.json] of the code validation should be copied to the folder above [$($ProjectRoot)]"
-    Should-BeTrue -Actual ($null -ne $folder) -Because $because
+    if ($null -eq $folder) {
+      throw "There is no bicepconfig.json. Copy [bicep/bicepconfig.json] of the code validation to the folder above [$($ProjectRoot)]"
+    }
 
     $expected = (Get-Content -Path (Join-Path -Path $PSScriptRoot -ChildPath 'bicepconfig.json') -Raw) -replace '\r'
     $actual = (Get-Content -Path (Join-Path -Path $folder.FullName -ChildPath 'bicepconfig.json') -Raw) -replace '\r'
-    Should-BeTrue -Actual ($actual -ceq $expected) -Because "$($because), the one in [$($folder.FullName)] is different"
+
+    if ($actual -cne $expected) {
+      if ($folder.FullName -eq $ProjectRoot) {
+        throw 'The repository has its own bicepconfig.json, which is different from the one of the code validation. Remove it from the repository, Bicep then uses the one in the folder above it'
+      }
+
+      throw "The bicepconfig.json in [$($folder.FullName)] is different from the one of the code validation. Replace it with a copy of [bicep/bicepconfig.json] of the code validation"
+    }
   }
 }
 
@@ -73,7 +81,12 @@ Describe 'Bicep validation | <RelativePath>' -Tag @('QA') -ForEach $testCases {
 
     # an exception is used instead of an assertion, this keeps every finding readable on its own line
     if ($results) {
-      $report = $results.ForEach{ "`n  line $($_.locations[0].physicalLocation.region.startLine): [$($_.ruleId)] $($_.message.text)" } -join ''
+      # the findings of a bicepparam file also include the ones of the bicep file it uses, so every finding has a file name
+      $report = $results.ForEach{
+        $location = $_.locations[0].physicalLocation
+        $fileName = Split-Path -Path ([System.Uri] $location.artifactLocation.uri).LocalPath -Leaf
+        "`n  $($fileName) line $($location.region.startLine): [$($_.ruleId)] $($_.message.text)"
+      } -join ''
       throw "The Bicep linter reported [$($results.Count)] finding(s):$($report)"
     }
   }
