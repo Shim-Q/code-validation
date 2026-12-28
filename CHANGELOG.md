@@ -11,6 +11,8 @@ Versions follow semantic versioning:
 
 ## Unreleased
 
+## 1.1.1 - 2026-12-27
+
 - The messages of failed tests say what to fix: every path or line number is listed, with the expected format and an example. The
   checks themselves are the same.
 - A module info file which is missing or has no valid json is reported by one failed test, and no longer by the function prefix tests
