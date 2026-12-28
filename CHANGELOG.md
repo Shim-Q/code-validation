@@ -11,6 +11,8 @@ Versions follow semantic versioning:
 
 ## Unreleased
 
+- The logo in the README is a plain Markdown image, so Azure DevOps does not show the HTML as text.
+
 ## 1.1.1 - 2026-12-27
 
 - The messages of failed tests say what to fix: every path or line number is listed, with the expected format and an example. The
