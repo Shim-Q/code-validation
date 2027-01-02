@@ -12,6 +12,8 @@ Versions follow semantic versioning:
 ## Unreleased
 
 - The logo in the README is a plain Markdown image, so Azure DevOps does not show the HTML as text.
+- A `.bicepparam` file can have parts, separated by a comment line of dashes. The parameters are in alphabetical order per part. A
+  file without a divider is checked as before.
 
 ## 1.1.1 - 2026-12-27
 

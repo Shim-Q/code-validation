@@ -20,7 +20,9 @@ Custom rules
 - Every parameter has an `@description()`. It is shown to the person who fills in the parameter file.
 - A module from a registry is referenced with an exact version, like `0.11.1`.
 - A module from the public registry is an Azure Verified Module: `br/public:avm/...`.
-- The parameters in a `.bicepparam` file are in alphabetical order.
+- The parameters in a `.bicepparam` file are in alphabetical order. A divider, a comment line of only dashes like
+  `// ----------`, starts a new part with its own alphabetical order. Use it to put the values somebody fills in at the top, and
+  the fixed values below them.
 
 Structure
 

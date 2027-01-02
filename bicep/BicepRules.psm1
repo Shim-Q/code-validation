@@ -19,6 +19,9 @@ $script:declarationKeyword = '^(assert|extension|func|import|metadata|module|out
 
 # a module from a registry is referenced with an exact version
 $script:exactVersion = '^\d+\.\d+\.\d+$'
+
+# a comment line of only dashes, which starts a new part in a parameter file
+$script:partDivider = '^//\s*-{3,}\s*$'
 #endregion: settings
 
 function Measure-BicepModuleVersion {
@@ -103,9 +106,12 @@ function Measure-BicepParameterDescription {
 function Measure-BicepParameterFileOrder {
   <#
     .SYNOPSIS
-      The parameters in a parameter file are in alphabetical order
+      The parameters in each part of a parameter file are in alphabetical order
     .DESCRIPTION
       Reports a parameter assignment in a bicepparam file which comes after a parameter with a name later in the alphabet.
+
+      A divider, which is a comment line of only dashes like '// ----------', starts a new part with its own order. A file
+      without a divider is one part.
     .PARAMETER Content
       The lines of the bicepparam file
   #>
@@ -122,7 +128,9 @@ function Measure-BicepParameterFileOrder {
     $previous = $null
 
     for ($index = 0; $index -lt $Content.Count; $index++) {
-      if ($Content[$index] -match '^param\s+(\w+)\s*=') {
+      if ($Content[$index] -match $script:partDivider) {
+        $previous = $null
+      } elseif ($Content[$index] -match '^param\s+(\w+)\s*=') {
         $name = $Matches[1]
 
         if (($null -ne $previous) -and ([System.String]::Compare($name, $previous, [System.StringComparison]::OrdinalIgnoreCase) -lt 0)) {
