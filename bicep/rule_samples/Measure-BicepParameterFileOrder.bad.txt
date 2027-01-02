@@ -1,4 +1,8 @@
 using './main.bicep'
 
 param vaultName = 'vault'
+
+// ------------------------------------------------------------
+
+param skuName = 'standard'
 param location = 'westeurope'
